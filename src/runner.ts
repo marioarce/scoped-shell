@@ -1,5 +1,12 @@
 import { spawn as crossSpawn } from 'cross-spawn';
 import { spawn as nodeSpawn, type ChildProcess } from 'node:child_process';
+import {
+  cmdInvocation,
+  isCmdBuiltin,
+  isPowerShellCmdlet,
+  powerShellInvocation,
+  type PowerShellHost,
+} from './windows.js';
 
 export interface RunOptions {
   argv: readonly string[];
@@ -8,6 +15,8 @@ export interface RunOptions {
   timeoutMs: number;
   maxOutputBytes: number;
   signal?: AbortSignal;
+  /** Windows only: which PowerShell runs cmdlets. */
+  powershell?: PowerShellHost;
 }
 
 export interface RunResult {
@@ -39,17 +48,30 @@ export function runCommand(options: RunOptions): Promise<RunResult> {
   return new Promise((resolve) => {
     let child: ChildProcess;
     try {
-      // cross-spawn resolves .cmd/.bat shims on Windows safely; on other systems
-      // it behaves exactly like child_process.spawn.
-      child = (isWindows ? crossSpawn : nodeSpawn)(file, args, {
+      const common = {
         cwd: options.cwd,
         env: options.env,
         shell: false,
-        stdio: ['ignore', 'pipe', 'pipe'],
+        stdio: ['ignore', 'pipe', 'pipe'] as ['ignore', 'pipe', 'pipe'],
         windowsHide: true,
         // A separate process group lets the whole tree be stopped on timeout.
         detached: !isWindows,
-      });
+      };
+      if (isWindows && isCmdBuiltin(file)) {
+        const invocation = cmdInvocation(options.argv, process.env.ComSpec || 'cmd.exe');
+        child = nodeSpawn(invocation.file, invocation.args, {
+          ...common,
+          windowsVerbatimArguments: invocation.windowsVerbatimArguments,
+        });
+      } else if (isWindows && isPowerShellCmdlet(file)) {
+        const invocation = powerShellInvocation(options.argv, options.powershell);
+        child = nodeSpawn(invocation.file, invocation.args, common);
+      } else if (isWindows) {
+        // cross-spawn resolves .cmd/.bat shims (npm, npx, ...) with safe escaping.
+        child = crossSpawn(file, args, common);
+      } else {
+        child = nodeSpawn(file, args, common);
+      }
     } catch (error) {
       resolve(failed(started, (error as Error).message));
       return;
