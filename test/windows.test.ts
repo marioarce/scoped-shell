@@ -89,7 +89,7 @@ describe('PowerShell cmdlets', () => {
 
     expect(run(['Get-Content', 'a.txt']).stdout.trim()).toBe('hello');
     const injected = run(['Write-Output', "x'; Write-Output INJECTED #", '$(Get-Date)']);
-    expect(injected.stdout).toBe("x'; Write-Output INJECTED #\n$(Get-Date)\n");
+    expect(injected.stdout.replace(/\r\n/g, '\n')).toBe("x'; Write-Output INJECTED #\n$(Get-Date)\n");
     const failed = run(['Get-Content', 'missing.txt']);
     expect(failed.status).toBe(1);
     expect(failed.stderr).toMatch(/missing\.txt/);
