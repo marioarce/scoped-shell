@@ -8,6 +8,7 @@ import { evaluate, type Decision } from './policy.js';
 import { runCommand, type RunResult } from './runner.js';
 import { Store, type GrantScope, type PermissionRequest } from './store.js';
 import { formatCommand, tokenize, TokenizeError } from './tokenize.js';
+import { mergeEnv } from './windows.js';
 
 export class UserError extends Error {
   constructor(message: string) {
@@ -161,7 +162,8 @@ export class ScopedShell {
     const result = await runCommand({
       argv,
       cwd,
-      env: { ...process.env, ...folder.env },
+      env: mergeEnv(process.env, folder.env),
+      powershell: folder.powershell,
       timeoutMs,
       maxOutputBytes: folder.maxOutputBytes,
       signal: options.signal,
