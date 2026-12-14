@@ -44,6 +44,7 @@ Know what scoped-shell protects against, and what it does not.
 **It does not:**
 
 - sandbox the programs it runs. An allowed program runs with your user account's permissions. A build tool, package manager, test runner or script can read and write anywhere your user can. `npm install` runs package scripts, `dotnet build` runs MSBuild targets, `git` runs hooks, and `python *` allows any Python code.
+- stop a PowerShell cmdlet you allowed from doing what it is designed to do. Cmdlet arguments are passed as literal strings and provider paths are refused, but a broad pattern such as `Set-Content *` or `Remove-Item *` still writes or deletes inside the folder.
 - inspect paths that a program reads from its own configuration files or from arguments in unusual forms (for example `-o/path` attached to a short option).
 - limit network access.
 - protect against a compromised MCP client. Elicitation prompts are shown by the client, so you are trusting it to show you the real request.
@@ -52,5 +53,5 @@ Recommendations:
 
 - Prefer narrow, specific allow patterns (`git status`, `dotnet test *`) over broad ones (`git *`, `node *`).
 - Do not expose your home folder or a drive root.
-- Do not allow interpreters (`bash`, `sh`, `zsh`, `pwsh`, `cmd`, `python`, `node`) with `*` unless you understand that this allows arbitrary code.
+- Do not allow interpreters (`bash`, `sh`, `zsh`, `powershell`, `pwsh`, `cmd`, `python`, `node`) with `*` unless you understand that this allows arbitrary code.
 - Review `scoped-shell-mcp grants` and the audit log from time to time.
