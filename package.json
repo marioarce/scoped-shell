@@ -1,0 +1,77 @@
+{
+  "name": "scoped-shell-mcp",
+  "version": "1.0.0-beta",
+  "description": "An MCP server that runs terminal commands only inside the folders you allow, with per-folder command allow lists and a permission flow for everything else.",
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "mcp-server",
+    "shell",
+    "terminal",
+    "command",
+    "allowlist",
+    "sandbox",
+    "security"
+  ],
+  "homepage": "https://github.com/marioarce/scoped-shell#readme",
+  "bugs": {
+    "url": "https://github.com/marioarce/scoped-shell/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/marioarce/scoped-shell.git"
+  },
+  "license": "MIT",
+  "author": "Mario Alberto Arce",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "scoped-shell-mcp": "dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "schema",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "clean": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\"",
+    "dev": "tsc -p tsconfig.build.json --watch",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "prepublishOnly": "npm run clean && npm run build && npm test",
+    "schema": "npm run build && node scripts/generate-schema.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "cross-spawn": "^7.1.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/cross-spawn": "^6.0.6",
+    "@types/node": "^22.20.8",
+    "eslint": "^10.17.0",
+    "prettier": "^3.10.3",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.76.0",
+    "vitest": "^5.1.2"
+  }
+}
