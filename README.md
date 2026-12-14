@@ -15,7 +15,7 @@
   dotnet test *
 ```
 
-> **Status:** `1.0.0-beta`. macOS and Linux are the primary targets for this release. Windows support is in progress.
+> **Status:** `1.0.0-beta`. Works on macOS, Windows and Linux.
 
 ## Why
 
@@ -37,7 +37,8 @@ Requires [Node.js](https://nodejs.org) 22 or newer.
 npx -y scoped-shell-mcp init
 
 # 2. Edit it: set your folders and the commands allowed in each one
-open ~/.scoped-shell/config.json
+open ~/.scoped-shell/config.json                   # macOS
+notepad %USERPROFILE%\.scoped-shell\config.json   # Windows
 
 # 3. Check it
 npx -y scoped-shell-mcp validate
@@ -113,20 +114,21 @@ Run `npx -y scoped-shell-mcp` as a stdio server. To use a different configuratio
 }
 ```
 
-| Key                       | Description                                                                         | Default                     |
-| ------------------------- | ----------------------------------------------------------------------------------- | --------------------------- |
-| `folders[].name`          | Short name the client uses to pick the folder.                                      | required                    |
-| `folders[].path`          | Folder path. `~` is your home folder; relative paths start at the config file.      | required                    |
-| `folders[].description`   | Shown to the client.                                                                | none                        |
-| `folders[].allow`         | Command patterns allowed in the folder.                                             | `[]`                        |
-| `folders[].deny`          | Command patterns always refused in the folder.                                      | `[]`                        |
-| `deny`                    | Command patterns refused in every folder (added to the built-in list).              | `[]`                        |
-| `timeoutSeconds`          | Stop a command after this long. Per folder or in `defaults`.                        | `120`                       |
-| `maxOutputBytes`          | Output returned per stream; the middle of longer output is omitted.                 | `1048576`                   |
-| `restrictPathArguments`   | Refuse arguments that point outside the folder.                                     | `true`                      |
-| `allowPermissionRequests` | Allow asking you for commands that aren't listed. If `false`, they're just refused. | `true`                      |
-| `env`                     | Extra environment variables for commands. Per folder or in `defaults`.              | `{}`                        |
-| `auditLog`                | Audit log path, or `false` to turn it off.                                          | `~/.scoped-shell/audit.log` |
+| Key                       | Description                                                                               | Default                     |
+| ------------------------- | ----------------------------------------------------------------------------------------- | --------------------------- |
+| `folders[].name`          | Short name the client uses to pick the folder.                                            | required                    |
+| `folders[].path`          | Folder path. `~` is your home folder; relative paths start at the config file.            | required                    |
+| `folders[].description`   | Shown to the client.                                                                      | none                        |
+| `folders[].allow`         | Command patterns allowed in the folder.                                                   | `[]`                        |
+| `folders[].deny`          | Command patterns always refused in the folder.                                            | `[]`                        |
+| `deny`                    | Command patterns refused in every folder (added to the built-in list).                    | `[]`                        |
+| `timeoutSeconds`          | Stop a command after this long. Per folder or in `defaults`.                              | `120`                       |
+| `maxOutputBytes`          | Output returned per stream; the middle of longer output is omitted.                       | `1048576`                   |
+| `restrictPathArguments`   | Refuse arguments that point outside the folder.                                           | `true`                      |
+| `allowPermissionRequests` | Allow asking you for commands that aren't listed. If `false`, they're just refused.       | `true`                      |
+| `env`                     | Extra environment variables for commands. Per folder or in `defaults`.                    | `{}`                        |
+| `powershell`              | Windows only: `powershell` (Windows PowerShell 5.1) or `pwsh` (PowerShell 7) for cmdlets. | `powershell`                |
+| `auditLog`                | Audit log path, or `false` to turn it off.                                                | `~/.scoped-shell/audit.log` |
 
 The configuration is reloaded automatically when the file changes. A full [JSON schema](schema/config.schema.json) is available for editor completion.
 
@@ -146,11 +148,40 @@ Patterns are written like command lines and compared argument by argument.
 - A trailing `*` matches any number of remaining arguments, including none.
 - The executable must match exactly: `dotnet *` doesn't allow `./dotnet` or `/tmp/dotnet`.
 - Deny patterns are literal too: `rm -rf *` doesn't block `rm -r -f x`. Prefer narrow allow lists over broad allow lists with deny exceptions.
-- Built-in deny rules, which can't be removed: `sudo *`, `su *`, `doas *`, `runas *`, `scoped-shell-mcp *`.
+- Built-in deny rules, which can't be removed: `sudo *`, `su *`, `doas *`, `runas *`, `scoped-shell-mcp *`, and the PowerShell cmdlets `Invoke-Expression *`, `Invoke-Command *`, `Invoke-Item *`, `Start-Process *` and `Set-ExecutionPolicy *`.
 
 ### Commands run without a shell
 
 Commands are split into arguments and started directly. There are no pipes, redirections, `&&`, `;`, globbing or `$VARIABLES`. Unquoted shell operators are rejected with a clear message, and the client is told to run one command at a time. Quote characters you need literally: `grep "a|b" file.txt`.
+
+### Windows
+
+On Windows, patterns and commands work the same way, with a few differences:
+
+- Executable names are case-insensitive and the extension is optional: the pattern `dotnet build *` matches `DotNet.exe build`. Arguments are still compared exactly.
+- Backslashes are path separators, not escape characters: `type docs\notes.txt` works as written. Use quotes for paths with spaces.
+- `.cmd` and `.bat` tools such as `npm`, `npx` and `yarn` work like any other executable.
+- **cmd.exe built-ins** (`dir`, `type`, `copy`, `move`, `del`, `erase`, `ren`, `rename`, `md`, `mkdir`, `rd`, `rmdir`, `mklink`, `echo`, `ver`, `vol`) run through `cmd.exe` with arguments quoted where needed, so `&`, `|`, `<`, `>` and `^` inside arguments stay literal. Arguments containing `%` or `"` are refused, because cmd.exe would expand them.
+- **PowerShell cmdlets** are recognised by their `Verb-Noun` name (`Get-ChildItem`, `Get-Content`, `Test-Path`, ...). Parameters (`-Name`, `-Recurse`) are passed as parameters and every other argument as a literal string, so nothing is ever evaluated as code. Provider paths such as `HKLM:\` or `Env:` and paths starting with `~` are refused. Set `powershell` to `pwsh` to use PowerShell 7.
+- Allowing `powershell *`, `pwsh *` or `cmd *` allows any code to run. Prefer patterns for specific cmdlets and built-ins.
+
+```json
+{
+  "name": "webapi",
+  "path": "~\\source\\repos\\WebApi",
+  "allow": [
+    "dir",
+    "dir *",
+    "Get-ChildItem *",
+    "Get-Content *",
+    "git status",
+    "dotnet build *",
+    "dotnet test *",
+    "npm test"
+  ],
+  "env": { "Path": "C:\\Program Files\\dotnet;C:\\Program Files\\Git\\cmd;C:\\Windows\\System32" }
+}
+```
 
 ## Tools
 
@@ -223,7 +254,6 @@ Commands run through the server can't read or change this folder.
 
 ## Roadmap
 
-- Windows: full support and testing for PowerShell and `cmd` built-ins.
 - Argument-level rules (regular expressions, allowed flags).
 - Profiles (reusable rule sets such as `dotnet`, `node`, `media`).
 - Read-only folders and dry-run mode.
