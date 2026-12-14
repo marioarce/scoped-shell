@@ -1,0 +1,30 @@
+# Changelog
+
+All notable changes to this project are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+## [1.0.0-beta] - 2026-12-14
+
+### Added
+
+- MCP server over stdio with the tools `list_folders`, `list_allowed_commands`, `check_command`, `run_command`, `request_permission` and `get_permission_request`.
+- Configuration file with 1..N folders, each with its own allow and deny command patterns, timeout, output limit and environment variables.
+- Command patterns with a trailing `*` for any remaining arguments, `*` for a single argument, and `*`/`?` wildcards inside an argument.
+- Commands run without a shell; unquoted shell operators are rejected.
+- Working directory and path arguments locked to the folder, with symbolic links resolved.
+- Built-in deny rules (`sudo`, `su`, `doas`, `runas`) and global deny rules that no permission can override.
+- Permission flow: prompts in clients that support elicitation (allow once, for the session, or always), and a queue approved from the terminal with `scoped-shell-mcp approve`.
+- Permanent permissions stored in `~/.scoped-shell/grants.json`, with `grants` and `revoke` commands.
+- JSON-lines audit log of commands, decisions and permissions.
+- Command line: `init`, `validate`, `check`, `pending`, `approve`, `deny`, `grants`, `revoke`.
+- JSON schema for the configuration file.
+- Automatic configuration reload when the file changes.
+- Queued permission messages show the approval command for the way the server was started (`npx`, a global install, or a local build).
+- Configuration errors that explain settings placed at the top level instead of in `defaults` or a folder.
+
+[Unreleased]: https://github.com/marioarce/scoped-shell/compare/v1.0.0-beta...HEAD
+[1.0.0-beta]: https://github.com/marioarce/scoped-shell/releases/tag/v1.0.0-beta
