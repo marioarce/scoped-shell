@@ -1,0 +1,163 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "version": {
+      "default": 1,
+      "type": "number",
+      "const": 1
+    },
+    "defaults": {
+      "default": {},
+      "description": "Settings used by every folder unless it overrides them",
+      "type": "object",
+      "properties": {
+        "timeoutSeconds": {
+          "description": "Stop a command after this many seconds (default 120)",
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 86400
+        },
+        "maxOutputBytes": {
+          "description": "Maximum bytes of stdout and of stderr returned per command (default 1 MiB)",
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 67108864
+        },
+        "restrictPathArguments": {
+          "description": "Refuse arguments that refer to paths outside the folder (default true)",
+          "type": "boolean"
+        },
+        "allowPermissionRequests": {
+          "description": "Let the client ask the user to allow commands that are not listed (default true)",
+          "type": "boolean"
+        },
+        "env": {
+          "description": "Extra environment variables for commands",
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "powershell": {
+          "description": "Windows only: run PowerShell cmdlets with Windows PowerShell or PowerShell 7 (default powershell)",
+          "type": "string",
+          "enum": ["powershell", "pwsh"]
+        }
+      },
+      "additionalProperties": false
+    },
+    "deny": {
+      "default": [],
+      "description": "Command patterns refused in every folder",
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "auditLog": {
+      "description": "Audit log file (default ~/.scoped-shell/audit.log), or false to turn it off",
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "boolean",
+          "const": false
+        }
+      ]
+    },
+    "folders": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "timeoutSeconds": {
+            "description": "Stop a command after this many seconds (default 120)",
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 86400
+          },
+          "maxOutputBytes": {
+            "description": "Maximum bytes of stdout and of stderr returned per command (default 1 MiB)",
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 67108864
+          },
+          "restrictPathArguments": {
+            "description": "Refuse arguments that refer to paths outside the folder (default true)",
+            "type": "boolean"
+          },
+          "allowPermissionRequests": {
+            "description": "Let the client ask the user to allow commands that are not listed (default true)",
+            "type": "boolean"
+          },
+          "env": {
+            "description": "Extra environment variables for commands",
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "powershell": {
+            "description": "Windows only: run PowerShell cmdlets with Windows PowerShell or PowerShell 7 (default powershell)",
+            "type": "string",
+            "enum": ["powershell", "pwsh"]
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9._-]+$",
+            "description": "Short name used to refer to the folder"
+          },
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Folder path; ~ is your home directory and relative paths start at the configuration file"
+          },
+          "description": {
+            "description": "Explains to the client what the folder is for",
+            "type": "string"
+          },
+          "allow": {
+            "default": [],
+            "description": "Command patterns allowed in this folder",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "deny": {
+            "default": [],
+            "description": "Command patterns refused in this folder, even when allowed or granted",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "required": ["name", "path"],
+        "additionalProperties": false
+      },
+      "description": "Folders where commands may run"
+    }
+  },
+  "required": ["folders"],
+  "additionalProperties": false,
+  "$id": "https://raw.githubusercontent.com/marioarce/scoped-shell/main/schema/config.schema.json",
+  "title": "scoped-shell configuration"
+}

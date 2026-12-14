@@ -1,0 +1,39 @@
+{
+  "$schema": "https://raw.githubusercontent.com/marioarce/scoped-shell/main/schema/config.schema.json",
+  "version": 1,
+  "defaults": {
+    "timeoutSeconds": 120,
+    "maxOutputBytes": 1048576,
+    "restrictPathArguments": true,
+    "allowPermissionRequests": true
+  },
+  "deny": ["shutdown *", "reboot *", "mkfs *"],
+  "folders": [
+    {
+      "name": "folder-01",
+      "path": "~/Downloads/folder-01",
+      "description": ".NET solution",
+      "allow": ["rm *", "dotnet build *", "dotnet test *", "git status", "git diff *", "git log *"],
+      "deny": ["rm -rf *", "rm -fr *"]
+    },
+    {
+      "name": "folder-02",
+      "path": "~/Downloads/folder-02",
+      "allow": ["dotnet build *", "dotnet test *"]
+    },
+    {
+      "name": "media",
+      "path": "~/Movies/to-convert",
+      "description": "Video and image conversions",
+      "allow": ["ls *", "ffmpeg -i *", "ffprobe *", "sips *"],
+      "timeoutSeconds": 1800,
+      "allowPermissionRequests": false
+    },
+    {
+      "name": "notes",
+      "path": "~/Documents/notes",
+      "description": "Markdown notes",
+      "allow": ["ls *", "cat *", "grep *", "wc *", "mkdir *", "mv *", "pandoc *"]
+    }
+  ]
+}
