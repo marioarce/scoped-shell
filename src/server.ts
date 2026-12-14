@@ -19,6 +19,7 @@ Each folder has its own allow list of command patterns; anything else needs the 
 How to use it:
 - Call list_folders first, then list_allowed_commands for the folder you need.
 - Call run_command with the folder name and a single command. Commands run without a shell: pipes, redirection, &&, ; and variable expansion are not available, so run one command at a time.
+- On Windows, cmd.exe built-ins (dir, type, copy, ...) and PowerShell cmdlets (Verb-Noun names such as Get-ChildItem) can be run directly when they are allowed.
 - If a command is not allowed, call request_permission with a short reason. The user approves or denies it. If the request is queued, tell the user the approval command it returns and call get_permission_request later.
 - Never try to work around a denied command.`;
 
