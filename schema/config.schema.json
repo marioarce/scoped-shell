@@ -44,6 +44,11 @@
           "additionalProperties": {
             "type": "string"
           }
+        },
+        "powershell": {
+          "description": "Windows only: run PowerShell cmdlets with Windows PowerShell or PowerShell 7 (default powershell)",
+          "type": "string",
+          "enum": ["powershell", "pwsh"]
         }
       },
       "additionalProperties": false
@@ -105,6 +110,11 @@
             "additionalProperties": {
               "type": "string"
             }
+          },
+          "powershell": {
+            "description": "Windows only: run PowerShell cmdlets with Windows PowerShell or PowerShell 7 (default powershell)",
+            "type": "string",
+            "enum": ["powershell", "pwsh"]
           },
           "name": {
             "type": "string",
