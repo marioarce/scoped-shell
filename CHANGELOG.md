@@ -22,6 +22,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - JSON-lines audit log of commands, decisions and permissions.
 - Command line: `init`, `validate`, `check`, `pending`, `approve`, `deny`, `grants`, `revoke`.
 - JSON schema for the configuration file.
+- Windows support: case-insensitive executable matching without extensions, `.cmd`/`.bat` tools such as `npm`, cmd.exe built-ins (`dir`, `type`, `copy`, ...) with safe quoting, PowerShell cmdlets passed as literal arguments, the `powershell` setting, and case-insensitive environment variables.
+- Built-in deny rules for PowerShell cmdlets that run arbitrary code (`Invoke-Expression`, `Invoke-Command`, `Invoke-Item`, `Start-Process`, `Set-ExecutionPolicy`).
 - Automatic configuration reload when the file changes.
 - Queued permission messages show the approval command for the way the server was started (`npx`, a global install, or a local build).
 - Configuration errors that explain settings placed at the top level instead of in `defaults` or a folder.

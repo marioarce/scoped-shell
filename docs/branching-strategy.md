@@ -45,7 +45,7 @@ Then open a pull request into `develop`. CI must pass before it is merged.
 2. On `develop`, update the version in `package.json` and move the `Unreleased` entries in `CHANGELOG.md` under the new version.
 3. Open a pull request from `develop` into `main` titled `chore(release): vX.Y.Z`.
 4. Merge it with a merge commit.
-5. Tag the merge commit on `main` and push the tag. The release workflow publishes to npm and creates the GitHub release:
+5. Tag the merge commit on `main` and push the tag. The release workflow publishes to npm with [trusted publishing](https://docs.npmjs.com/trusted-publishers) (no token is stored in the repository) and creates the GitHub release:
 
    ```bash
    git switch main && git pull
