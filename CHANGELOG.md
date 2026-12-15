@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Node.js 22.13 or later is required.
+- Updated `cross-spawn` to 8.0.0.
+
 ## [1.0.0-beta] - 2026-12-14
 
 ### Added
