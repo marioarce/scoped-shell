@@ -12,7 +12,7 @@ By participating you agree to follow the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## Development setup
 
-Requirements: Node.js 22 or newer and npm.
+Requirements: Node.js 22.13 or newer and npm.
 
 ```bash
 git clone https://github.com/marioarce/scoped-shell.git

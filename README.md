@@ -30,7 +30,7 @@ Chat-based MCP clients are great for planning work, but often can't run `dotnet 
 
 ## Quick start
 
-Requires [Node.js](https://nodejs.org) 22 or newer.
+Requires [Node.js](https://nodejs.org) 22.13 or newer.
 
 ```bash
 # 1. Create a starter configuration at ~/.scoped-shell/config.json
