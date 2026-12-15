@@ -3,11 +3,24 @@ import { homedir } from 'node:os';
 import path from 'node:path';
 import { z } from 'zod';
 import { compilePattern, type CompiledPattern } from './matcher.js';
+import type { PowerShellHost } from './windows.js';
 
 export const CONFIG_VERSION = 1;
 
 /** Commands that are never allowed, whatever a folder's allow list or a grant says. */
-export const BUILTIN_DENY: readonly string[] = ['sudo *', 'su *', 'doas *', 'runas *', 'scoped-shell-mcp *'];
+export const BUILTIN_DENY: readonly string[] = [
+  'sudo *',
+  'su *',
+  'doas *',
+  'runas *',
+  'scoped-shell-mcp *',
+  // PowerShell cmdlets that run arbitrary code or programs.
+  'Invoke-Expression *',
+  'Invoke-Command *',
+  'Invoke-Item *',
+  'Start-Process *',
+  'Set-ExecutionPolicy *',
+];
 
 const settingsSchema = z
   .object({
@@ -34,6 +47,12 @@ const settingsSchema = z
       .optional()
       .describe('Let the client ask the user to allow commands that are not listed (default true)'),
     env: z.record(z.string(), z.string()).optional().describe('Extra environment variables for commands'),
+    powershell: z
+      .enum(['powershell', 'pwsh'])
+      .optional()
+      .describe(
+        'Windows only: run PowerShell cmdlets with Windows PowerShell or PowerShell 7 (default powershell)',
+      ),
   })
   .strict();
 
@@ -90,6 +109,7 @@ export interface FolderPolicy {
   restrictPathArguments: boolean;
   allowPermissionRequests: boolean;
   env: Record<string, string>;
+  powershell: PowerShellHost;
 }
 
 export interface LoadedConfig {
@@ -105,6 +125,7 @@ export const DEFAULTS = {
   maxOutputBytes: 1024 * 1024,
   restrictPathArguments: true,
   allowPermissionRequests: true,
+  powershell: 'powershell',
 } as const;
 
 export class ConfigError extends Error {
@@ -199,6 +220,7 @@ export function parseConfig(json: unknown, sourcePath: string): LoadedConfig {
       restrictPathArguments: pick('restrictPathArguments'),
       allowPermissionRequests: pick('allowPermissionRequests'),
       env: { ...(raw.defaults.env ?? {}), ...(folder.env ?? {}) },
+      powershell: folder.powershell ?? raw.defaults.powershell ?? DEFAULTS.powershell,
     };
   });
 
@@ -259,14 +281,25 @@ export function sampleConfig(): RawConfig {
       restrictPathArguments: true,
       allowPermissionRequests: true,
     },
-    deny: isWindows ? ['format *', 'diskpart *', 'shutdown *'] : ['shutdown *', 'reboot *', 'mkfs *'],
+    deny: isWindows
+      ? ['format *', 'diskpart *', 'shutdown *', 'Stop-Computer *', 'Restart-Computer *']
+      : ['shutdown *', 'reboot *', 'mkfs *'],
     folders: [
       {
         name: 'example',
         path: isWindows ? '~\\Downloads\\example' : '~/Downloads/example',
         description: 'Replace with a folder you want to expose.',
         allow: isWindows
-          ? ['git status', 'git log *', 'git diff *', 'dotnet build *', 'dotnet test *']
+          ? [
+              'dir',
+              'dir *',
+              'Get-ChildItem *',
+              'git status',
+              'git log *',
+              'git diff *',
+              'dotnet build *',
+              'dotnet test *',
+            ]
           : ['ls', 'ls *', 'cat *', 'git status', 'git diff *', 'dotnet build *', 'dotnet test *'],
         deny: ['git push *'],
       },
