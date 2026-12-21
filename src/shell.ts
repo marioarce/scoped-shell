@@ -5,10 +5,10 @@ import { loadConfig, stateDir, type FolderPolicy, type LoadedConfig } from './co
 import { compilePattern, matchPattern } from './matcher.js';
 import { isInside, resolveReal } from './paths.js';
 import { evaluate, type Decision } from './policy.js';
+import { buildEnv } from './env.js';
 import { runCommand, type RunResult } from './runner.js';
 import { Store, type GrantScope, type PermissionRequest } from './store.js';
 import { formatCommand, tokenize, TokenizeError } from './tokenize.js';
-import { mergeEnv } from './windows.js';
 
 export class UserError extends Error {
   constructor(message: string) {
@@ -168,7 +168,7 @@ export class ScopedShell {
     const result = await runCommand({
       argv,
       cwd,
-      env: mergeEnv(process.env, folder.env),
+      env: buildEnv(process.env, { inherit: folder.inheritEnv, pass: folder.passEnv, extra: folder.env }),
       powershell: folder.powershell,
       timeoutMs,
       maxOutputBytes: folder.maxOutputBytes,
