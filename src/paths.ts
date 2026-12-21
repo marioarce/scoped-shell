@@ -1,5 +1,6 @@
 import { realpathSync } from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 /**
  * Resolves `target` against `base` and follows symbolic links for the part of
@@ -74,7 +75,7 @@ export function resolveArgumentPaths(
   for (const arg of args) {
     for (const candidate of pathCandidates(arg, windows)) {
       if (isUrlLike(candidate)) continue;
-      entries.push({ argument: arg, resolved: resolveReal(cwd, candidate) });
+      entries.push({ argument: arg, resolved: resolveReal(cwd, fileUrlToPath(candidate)) });
     }
   }
   return entries;
@@ -83,14 +84,44 @@ export function resolveArgumentPaths(
 function pathCandidates(arg: string, windows: boolean): string[] {
   if (arg === '' || arg === '-' || arg === '--') return [];
   if (arg.startsWith('-')) {
+    const candidates: string[] = [];
     const eq = arg.indexOf('=');
-    return eq > 0 && eq < arg.length - 1 ? [arg.slice(eq + 1)] : [];
+    if (eq > 0 && eq < arg.length - 1) {
+      candidates.push(arg.slice(eq + 1));
+    } else if (/^-[A-Za-z]/.test(arg) && !arg.startsWith('--')) {
+      // A value attached to a short option, such as -o/etc/x or -C../other.
+      const attached = arg.slice(2);
+      if (looksLikePath(attached, windows)) candidates.push(attached);
+    }
+    return candidates;
   }
   // Windows-style switches such as /s or /format:list are options, not paths.
   if (windows && /^\/[A-Za-z?][A-Za-z0-9-]*(:.*)?$/.test(arg)) return [];
+  // NAME=value assignments, such as CONFIG=/etc/x, carry a path in the value.
+  const assignment = /^[A-Za-z_][A-Za-z0-9_.-]*=(.+)$/.exec(arg);
+  if (assignment && looksLikePath(assignment[1] as string, windows)) {
+    return [arg, assignment[1] as string];
+  }
   return [arg];
 }
 
+/** True for values that clearly name a location: absolute, home-relative or parent-relative. */
+function looksLikePath(value: string, windows: boolean): boolean {
+  if (value.startsWith('/') || value.startsWith('~') || value.startsWith('..')) return true;
+  return windows && (value.startsWith('\\') || /^[A-Za-z]:[\\/]/.test(value));
+}
+
+/** URLs such as https://host/x are not local paths; file:// URLs are, so they are checked. */
 function isUrlLike(value: string): boolean {
-  return /^[A-Za-z][A-Za-z0-9+.-]+:\/\//.test(value);
+  return /^[A-Za-z][A-Za-z0-9+.-]+:\/\//.test(value) && !/^file:\/\//i.test(value);
+}
+
+/** Turns file:///path into /path so that it can be checked like any other path. */
+function fileUrlToPath(value: string): string {
+  if (!/^file:\/\//i.test(value)) return value;
+  try {
+    return fileURLToPath(value);
+  } catch {
+    return value.replace(/^file:\/\//i, '');
+  }
 }
