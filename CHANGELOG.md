@@ -13,7 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- Running commands are stopped, with their child processes, when the server receives SIGINT, SIGTERM or SIGHUP or when the client closes stdin, instead of being left running.
+- Running commands are stopped, with their child processes, when the server receives SIGINT, SIGTERM or SIGHUP or when the client closes stdin, instead of being left running. The server also stops its commands and exits with an error after an unexpected error or an unhandled promise rejection.
 
 ### Changed
 

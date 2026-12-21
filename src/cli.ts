@@ -116,6 +116,7 @@ async function serve(configPath: string): Promise<number> {
   });
   process.on('unhandledRejection', (reason) => {
     process.stderr.write(`scoped-shell: unhandled rejection: ${String(reason)}\n`);
+    shutdown('unhandled rejection', 1);
   });
   return 0;
 }
