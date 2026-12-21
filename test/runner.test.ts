@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { runCommand } from '../src/runner.js';
+import { runCommand, terminateAll } from '../src/runner.js';
 import { tempDir } from './helpers.js';
 
 const node = process.execPath;
@@ -55,5 +55,24 @@ describe('runCommand', () => {
   it('reports commands that are not installed', async () => {
     const result = await runCommand({ ...base, cwd: tempDir(), argv: ['definitely-not-a-real-command-xyz'] });
     expect(result.spawnError).toMatch(/Command not found/);
+  });
+
+  it('stops running commands when asked to terminate everything', async () => {
+    const running = runCommand({
+      ...base,
+      timeoutMs: 60_000,
+      cwd: tempDir(),
+      argv: [node, '-e', 'setTimeout(() => {}, 60000)'],
+    });
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    await terminateAll();
+    const result = await running;
+    expect(result.timedOut).toBe(false);
+    expect(result.exitCode === null || result.exitCode !== 0).toBe(true);
+    expect(result.durationMs).toBeLessThan(10_000);
+  });
+
+  it('returns at once when nothing is running', async () => {
+    await expect(terminateAll()).resolves.toBeUndefined();
   });
 });

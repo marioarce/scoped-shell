@@ -32,6 +32,30 @@ export interface RunResult {
   spawnError?: string;
 }
 
+/** Commands that are currently running, so they can be stopped when the server shuts down. */
+const active = new Set<ChildProcess>();
+
+/**
+ * Stops every running command (and its child processes) and waits for them to
+ * exit, giving up after `graceMs`. Used when the server shuts down so that no
+ * orphaned processes are left behind.
+ */
+export async function terminateAll(graceMs = 3000): Promise<void> {
+  const running = [...active];
+  if (running.length === 0) return;
+  const exited = Promise.all(
+    running.map(
+      (child) =>
+        new Promise<void>((resolve) => {
+          if (child.exitCode !== null || child.signalCode !== null) return resolve();
+          child.once('close', () => resolve());
+        }),
+    ),
+  );
+  for (const child of running) killTree(child);
+  await Promise.race([exited, new Promise<void>((resolve) => setTimeout(resolve, graceMs).unref())]);
+}
+
 /**
  * Runs a command directly (never through a shell), capturing its output.
  * Output beyond `maxOutputBytes` per stream is dropped from the middle, keeping
@@ -77,6 +101,7 @@ export function runCommand(options: RunOptions): Promise<RunResult> {
       return;
     }
 
+    active.add(child);
     const stdout = new CappedBuffer(options.maxOutputBytes);
     const stderr = new CappedBuffer(options.maxOutputBytes);
     let timedOut = false;
@@ -100,6 +125,7 @@ export function runCommand(options: RunOptions): Promise<RunResult> {
     const finish = (exitCode: number | null, signal: NodeJS.Signals | null): void => {
       if (settled) return;
       settled = true;
+      active.delete(child);
       clearTimeout(timer);
       options.signal?.removeEventListener('abort', onAbort);
       resolve({
