@@ -149,6 +149,7 @@ export function createServer(shell: ScopedShell): McpServer {
           .optional()
           .describe('Stop the command after this many seconds (cannot exceed the folder limit)'),
       },
+      outputSchema: runOutputShape,
       annotations: {
         readOnlyHint: false,
         destructiveHint: true,
@@ -329,6 +330,21 @@ function commandInput() {
   };
 }
 
+/** Machine-readable result of run_command, returned as structuredContent next to the text. */
+const runOutputShape = {
+  command: z.string().describe('The command that ran'),
+  folder: z.string().describe('Folder the command ran in'),
+  cwd: z.string().describe('Working directory the command ran in'),
+  exitCode: z.number().int().nullable().describe('Exit code, or null when stopped by a signal or a timeout'),
+  signal: z.string().nullable().describe('Signal that stopped the command, if any'),
+  timedOut: z.boolean().describe('True when the command was stopped after the time limit'),
+  cancelled: z.boolean().describe('True when the request was cancelled and the command was stopped'),
+  durationMs: z.number().int().describe('How long the command ran'),
+  stdout: z.string().describe('Standard output (the middle is omitted when truncated)'),
+  stderr: z.string().describe('Standard error (the middle is omitted when truncated)'),
+  truncated: z.boolean().describe('True when output was shortened to the folder limit'),
+};
+
 function formatRun(prepared: PreparedCommand, result: RunResult): CallToolResult {
   if (result.spawnError) {
     return error(`Could not start "${prepared.command}": ${result.spawnError}`);
@@ -349,7 +365,23 @@ function formatRun(prepared: PreparedCommand, result: RunResult): CallToolResult
   parts.push(`--- stdout ---\n${result.stdout || '(empty)'}`);
   if (result.stderr) parts.push(`--- stderr ---\n${result.stderr}`);
   const failed = result.timedOut || result.cancelled || result.exitCode !== 0;
-  return { content: [{ type: 'text', text: parts.join('\n') }], isError: failed };
+  return {
+    content: [{ type: 'text', text: parts.join('\n') }],
+    structuredContent: {
+      command: prepared.command,
+      folder: prepared.folder.name,
+      cwd: prepared.cwd,
+      exitCode: result.exitCode,
+      signal: result.signal,
+      timedOut: result.timedOut,
+      cancelled: result.cancelled,
+      durationMs: result.durationMs,
+      stdout: result.stdout,
+      stderr: result.stderr,
+      truncated: result.truncated,
+    },
+    isError: failed,
+  };
 }
 
 function describeSource(source: string): string {
