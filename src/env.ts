@@ -1,6 +1,10 @@
 import { mergeEnv } from './windows.js';
 
-/** Names of variables that commands usually need and that carry no secrets. */
+/**
+ * Names of variables that commands usually need and that carry no secrets.
+ * Anything that grants access, such as SSH_AUTH_SOCK (a handle to the user's
+ * SSH agent), is left out and must be opted into with passEnv.
+ */
 const SAFE_NAMES = [
   'PATH',
   'HOME',
@@ -17,8 +21,6 @@ const SAFE_NAMES = [
   'PWD',
   'COLORTERM',
   'NO_COLOR',
-  // Lets git and ssh reach the user's agent without exposing key material.
-  'SSH_AUTH_SOCK',
   // Windows.
   'SYSTEMROOT',
   'SYSTEMDRIVE',
