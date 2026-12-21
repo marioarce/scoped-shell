@@ -46,4 +46,25 @@ describe('path containment', () => {
     const root = tempDir();
     expect(findPathViolations(root, root, ['/s', '/format:list'], true)).toEqual([]);
   });
+
+  it('checks values attached to short options and NAME=value arguments', () => {
+    const root = tempDir();
+    const args = ['-o/etc/x', '-C../other', '-Wall', '-O2', 'CONFIG=/etc/conf', 'MODE=fast', '-I./include'];
+    const found = findPathViolations(root, root, args, false).map((v) => v.argument);
+    expect(found).toEqual(['-o/etc/x', '-C../other', 'CONFIG=/etc/conf']);
+  });
+
+  it('checks file URLs but not web URLs', () => {
+    const root = tempDir();
+    const args = ['file:///etc/passwd', 'https://example.com/a', `file://${path.join(root, 'ok.txt')}`];
+    const found = findPathViolations(root, root, args, false).map((v) => v.argument);
+    expect(found).toEqual(['file:///etc/passwd']);
+  });
+
+  it('refuses file URLs that cannot be converted to a local path', () => {
+    const root = tempDir();
+    const args = ['file://server/etc/passwd', 'file://%zz/x', 'file://remote-host/share/file'];
+    const found = findPathViolations(root, root, args, false).map((v) => v.argument);
+    expect(found).toEqual(args);
+  });
 });
