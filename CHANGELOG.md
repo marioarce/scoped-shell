@@ -18,6 +18,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Commands now receive a filtered environment by default (`inheritEnv: "safe"`), so secrets such as access tokens in the server's environment are not passed to every allowed command. Use `passEnv` to pass specific variables, or `inheritEnv: "all"` to restore the previous behavior.
 
+### Fixed
+
+- Running commands are stopped, with their child processes, when the server receives SIGINT, SIGTERM or SIGHUP or when the client closes stdin, instead of being left running. The server also stops its commands and exits with an error after an unexpected error or an unhandled promise rejection.
+
 ### Changed
 
 - Node.js 22.13 or later is required.

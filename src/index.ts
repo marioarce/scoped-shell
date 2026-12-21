@@ -6,7 +6,7 @@ export { buildEnv } from './env.js';
 export type { EnvOptions, InheritEnv } from './env.js';
 export { evaluate } from './policy.js';
 export type { Decision } from './policy.js';
-export { runCommand } from './runner.js';
+export { runCommand, terminateAll } from './runner.js';
 export type { RunOptions, RunResult } from './runner.js';
 export { createServer } from './server.js';
 export { ScopedShell, UserError } from './shell.js';
