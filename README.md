@@ -185,14 +185,14 @@ On Windows, patterns and commands work the same way, with a few differences:
 
 ## Tools
 
-| Tool                     | What it does                                                                                   |
-| ------------------------ | ---------------------------------------------------------------------------------------------- |
-| `list_folders`           | Lists the configured folders.                                                                  |
-| `list_allowed_commands`  | Shows allow and deny rules, and permissions you've granted, for a folder.                      |
-| `check_command`          | Reports whether a command would be allowed, denied or need permission.                         |
-| `run_command`            | Runs one command in a folder (optionally in a subfolder) and returns its output and exit code. |
-| `request_permission`     | Asks you to allow a command, optionally with a broader pattern such as `npm install *`.        |
-| `get_permission_request` | Checks the status of a queued permission request.                                              |
+| Tool                     | What it does                                                                                                                      |
+| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
+| `list_folders`           | Lists the configured folders.                                                                                                     |
+| `list_allowed_commands`  | Shows allow and deny rules, and permissions you've granted, for a folder.                                                         |
+| `check_command`          | Reports whether a command would be allowed, denied or need permission.                                                            |
+| `run_command`            | Runs one command in a folder (optionally in a subfolder) and returns its output and exit code, as text and as structured content. |
+| `request_permission`     | Asks you to allow a command, optionally with a broader pattern such as `npm install *`.                                           |
+| `get_permission_request` | Checks the status of a queued permission request.                                                                                 |
 
 ## Permissions
 

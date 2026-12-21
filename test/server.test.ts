@@ -68,6 +68,27 @@ describe('MCP server', () => {
     expect(textOf(result)).toContain('hello');
   });
 
+  it('returns structured output for run_command', async () => {
+    const { call } = await connect();
+    const ok = await call('run_command', {
+      folder: 'project',
+      command: `${NODE} -e "console.log('structured')"`,
+    });
+    expect(ok.structuredContent).toMatchObject({
+      folder: 'project',
+      exitCode: 0,
+      signal: null,
+      timedOut: false,
+      cancelled: false,
+      truncated: false,
+    });
+    expect(String(ok.structuredContent?.stdout)).toContain('structured');
+
+    const failed = await call('run_command', { folder: 'project', command: `${NODE} -e "process.exit(3)"` });
+    expect(failed.isError).toBe(true);
+    expect(failed.structuredContent).toMatchObject({ exitCode: 3 });
+  });
+
   it('reports failing commands as errors', async () => {
     const { call } = await connect();
     const result = await call('run_command', { folder: 'project', command: `${NODE} -e "process.exit(2)"` });
