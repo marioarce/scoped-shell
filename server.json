@@ -1,0 +1,23 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.marioarce/scoped-shell",
+  "title": "scoped-shell",
+  "description": "Runs terminal commands only inside folders you allow, with per-folder command allow lists and a permission flow for everything else.",
+  "repository": {
+    "url": "https://github.com/marioarce/scoped-shell",
+    "source": "github"
+  },
+  "websiteUrl": "https://github.com/marioarce/scoped-shell#readme",
+  "version": "1.0.0-beta",
+  "packages": [
+    {
+      "registryType": "npm",
+      "registryBaseUrl": "https://registry.npmjs.org",
+      "identifier": "scoped-shell-mcp",
+      "version": "1.0.0-beta",
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ]
+}
