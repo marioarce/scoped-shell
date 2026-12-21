@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - The audit log records the name and version of the MCP client, and rotates at 5 MiB, keeping three older files.
+- `run_command` declares an output schema and returns structured content (exit code, signal, timing, stdout, stderr, truncation) in addition to the text result.
 
 ### Changed
 
