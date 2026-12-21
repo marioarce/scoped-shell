@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-21
+
 ### Added
 
 - The audit log records the name and version of the MCP client, and rotates at 5 MiB, keeping three older files.
@@ -48,5 +50,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Queued permission messages show the approval command for the way the server was started (`npx`, a global install, or a local build).
 - Configuration errors that explain settings placed at the top level instead of in `defaults` or a folder.
 
-[Unreleased]: https://github.com/marioarce/scoped-shell/compare/v1.0.0-beta...HEAD
+[Unreleased]: https://github.com/marioarce/scoped-shell/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/marioarce/scoped-shell/compare/v1.0.0-beta...v1.0.0
 [1.0.0-beta]: https://github.com/marioarce/scoped-shell/releases/tag/v1.0.0-beta
