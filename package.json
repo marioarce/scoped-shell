@@ -21,6 +21,7 @@
     "type": "git",
     "url": "git+https://github.com/marioarce/scoped-shell.git"
   },
+  "mcpName": "io.github.marioarce/scoped-shell",
   "license": "MIT",
   "author": "Mario Alberto Arce",
   "type": "module",
