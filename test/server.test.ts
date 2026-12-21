@@ -42,7 +42,7 @@ async function connect(options: { decision?: Decision } = {}) {
   await Promise.all([server.connect(serverTransport), client.connect(clientTransport)]);
   const call = async (name: string, args: Record<string, unknown> = {}) =>
     (await client.callTool({ name, arguments: args })) as CallToolResult;
-  return { root, shell, call, prompts };
+  return { root, shell, call, prompts, client };
 }
 
 const textOf = (result: CallToolResult): string =>
@@ -191,5 +191,38 @@ describe('cliCommand', () => {
     expect(cliCommand(['node', '/src/scoped-shell/dist/cli.js'], '/opt/homebrew/bin/node')).toBe(
       '/opt/homebrew/bin/node /src/scoped-shell/dist/cli.js',
     );
+  });
+});
+
+describe('tool definitions', () => {
+  const hints = ['readOnlyHint', 'destructiveHint', 'idempotentHint', 'openWorldHint'] as const;
+  const expected: Record<string, [boolean, boolean, boolean, boolean]> = {
+    list_folders: [true, false, true, false],
+    list_allowed_commands: [true, false, true, false],
+    check_command: [true, false, true, false],
+    run_command: [false, true, false, true],
+    request_permission: [false, false, false, false],
+    get_permission_request: [true, false, true, false],
+  };
+
+  it('sets all four annotation hints to explicit booleans on every tool', async () => {
+    const { client } = await connect();
+    const { tools } = await client.listTools();
+    expect(tools.map((t) => t.name).sort()).toEqual(Object.keys(expected).sort());
+    for (const tool of tools) {
+      for (const [i, hint] of hints.entries()) {
+        expect(tool.annotations?.[hint], `${tool.name}.${hint}`).toBe(expected[tool.name]![i]);
+      }
+    }
+  });
+
+  it('declares an object input schema on every tool', async () => {
+    const { client } = await connect();
+    const { tools } = await client.listTools();
+    for (const tool of tools) {
+      expect(tool.inputSchema.type, tool.name).toBe('object');
+    }
+    const listFolders = tools.find((t) => t.name === 'list_folders');
+    expect(listFolders?.inputSchema.properties ?? {}).toEqual({});
   });
 });
