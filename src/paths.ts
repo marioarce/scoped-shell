@@ -75,7 +75,11 @@ export function resolveArgumentPaths(
   for (const arg of args) {
     for (const candidate of pathCandidates(arg, windows)) {
       if (isUrlLike(candidate)) continue;
-      entries.push({ argument: arg, resolved: resolveReal(cwd, fileUrlToPath(candidate)) });
+      const local = fileUrlToPath(candidate);
+      // A file URL that cannot be turned into a local path (for example one with a host name) is
+      // treated as pointing at the top of the file system, so it is refused like any outside path.
+      const resolved = local === null ? path.parse(path.resolve(cwd)).root : resolveReal(cwd, local);
+      entries.push({ argument: arg, resolved });
     }
   }
   return entries;
@@ -116,12 +120,15 @@ function isUrlLike(value: string): boolean {
   return /^[A-Za-z][A-Za-z0-9+.-]+:\/\//.test(value) && !/^file:\/\//i.test(value);
 }
 
-/** Turns file:///path into /path so that it can be checked like any other path. */
-function fileUrlToPath(value: string): string {
+/**
+ * Turns file:///path into /path so that it can be checked like any other path.
+ * Returns null for a file URL that cannot be converted safely.
+ */
+function fileUrlToPath(value: string): string | null {
   if (!/^file:\/\//i.test(value)) return value;
   try {
     return fileURLToPath(value);
   } catch {
-    return value.replace(/^file:\/\//i, '');
+    return null;
   }
 }

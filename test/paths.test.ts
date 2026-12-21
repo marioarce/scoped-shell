@@ -60,4 +60,11 @@ describe('path containment', () => {
     const found = findPathViolations(root, root, args, false).map((v) => v.argument);
     expect(found).toEqual(['file:///etc/passwd']);
   });
+
+  it('refuses file URLs that cannot be converted to a local path', () => {
+    const root = tempDir();
+    const args = ['file://server/etc/passwd', 'file://%zz/x', 'file://remote-host/share/file'];
+    const found = findPathViolations(root, root, args, false).map((v) => v.argument);
+    expect(found).toEqual(args);
+  });
 });
