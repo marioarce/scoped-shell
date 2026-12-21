@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The audit log records the name and version of the MCP client, and rotates at 5 MiB, keeping three older files.
 
+- `server.json` manifest and `mcpName` in `package.json` for the MCP registry.
+
 ### Changed
 
 - Node.js 22.13 or later is required.
