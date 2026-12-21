@@ -114,21 +114,23 @@ Run `npx -y scoped-shell-mcp` as a stdio server. To use a different configuratio
 }
 ```
 
-| Key                       | Description                                                                               | Default                     |
-| ------------------------- | ----------------------------------------------------------------------------------------- | --------------------------- |
-| `folders[].name`          | Short name the client uses to pick the folder.                                            | required                    |
-| `folders[].path`          | Folder path. `~` is your home folder; relative paths start at the config file.            | required                    |
-| `folders[].description`   | Shown to the client.                                                                      | none                        |
-| `folders[].allow`         | Command patterns allowed in the folder.                                                   | `[]`                        |
-| `folders[].deny`          | Command patterns always refused in the folder.                                            | `[]`                        |
-| `deny`                    | Command patterns refused in every folder (added to the built-in list).                    | `[]`                        |
-| `timeoutSeconds`          | Stop a command after this long. Per folder or in `defaults`.                              | `120`                       |
-| `maxOutputBytes`          | Output returned per stream; the middle of longer output is omitted.                       | `1048576`                   |
-| `restrictPathArguments`   | Refuse arguments that point outside the folder.                                           | `true`                      |
-| `allowPermissionRequests` | Allow asking you for commands that aren't listed. If `false`, they're just refused.       | `true`                      |
-| `env`                     | Extra environment variables for commands. Per folder or in `defaults`.                    | `{}`                        |
-| `powershell`              | Windows only: `powershell` (Windows PowerShell 5.1) or `pwsh` (PowerShell 7) for cmdlets. | `powershell`                |
-| `auditLog`                | Audit log path, or `false` to turn it off.                                                | `~/.scoped-shell/audit.log` |
+| Key                       | Description                                                                                          | Default                     |
+| ------------------------- | ---------------------------------------------------------------------------------------------------- | --------------------------- |
+| `folders[].name`          | Short name the client uses to pick the folder.                                                       | required                    |
+| `folders[].path`          | Folder path. `~` is your home folder; relative paths start at the config file.                       | required                    |
+| `folders[].description`   | Shown to the client.                                                                                 | none                        |
+| `folders[].allow`         | Command patterns allowed in the folder.                                                              | `[]`                        |
+| `folders[].deny`          | Command patterns always refused in the folder.                                                       | `[]`                        |
+| `deny`                    | Command patterns refused in every folder (added to the built-in list).                               | `[]`                        |
+| `timeoutSeconds`          | Stop a command after this long. Per folder or in `defaults`.                                         | `120`                       |
+| `maxOutputBytes`          | Output returned per stream; the middle of longer output is omitted.                                  | `1048576`                   |
+| `restrictPathArguments`   | Refuse arguments that point outside the folder.                                                      | `true`                      |
+| `allowPermissionRequests` | Allow asking you for commands that aren't listed. If `false`, they're just refused.                  | `true`                      |
+| `env`                     | Extra environment variables for commands. Per folder or in `defaults`.                               | `{}`                        |
+| `inheritEnv`              | `safe` passes only common non-secret variables (such as `PATH` and `HOME`); `all` passes everything. | `safe`                      |
+| `passEnv`                 | Names of extra variables to pass from the server's environment when `inheritEnv` is `safe`.          | `[]`                        |
+| `powershell`              | Windows only: `powershell` (Windows PowerShell 5.1) or `pwsh` (PowerShell 7) for cmdlets.            | `powershell`                |
+| `auditLog`                | Audit log path, or `false` to turn it off.                                                           | `~/.scoped-shell/audit.log` |
 
 The configuration is reloaded automatically when the file changes. A full [JSON schema](schema/config.schema.json) is available for editor completion.
 

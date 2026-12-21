@@ -13,6 +13,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Commands now receive a filtered environment by default (`inheritEnv: "safe"`), so secrets such as access tokens in the server's environment are not passed to every allowed command. Use `passEnv` to pass specific variables, or `inheritEnv: "all"` to restore the previous behavior.
+
+### Changed
+
 - Node.js 22.13 or later is required.
 - Updated `cross-spawn` to 8.0.0.
 
