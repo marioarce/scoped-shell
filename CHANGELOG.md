@@ -11,21 +11,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The audit log records the name and version of the MCP client, and rotates at 5 MiB, keeping three older files.
 - `run_command` declares an output schema and returns structured content (exit code, signal, timing, stdout, stderr, truncation) in addition to the text result.
-
 - `server.json` manifest and `mcpName` in `package.json` for the MCP registry.
 
 ### Changed
 
 - Commands now receive a filtered environment by default (`inheritEnv: "safe"`), so secrets such as access tokens in the server's environment are not passed to every allowed command. Use `passEnv` to pass specific variables, or `inheritEnv: "all"` to restore the previous behavior.
+- Node.js 22.13 or later is required.
+- Updated `cross-spawn` to 8.0.0.
 
 ### Fixed
 
 - Running commands are stopped, with their child processes, when the server receives SIGINT, SIGTERM or SIGHUP or when the client closes stdin, instead of being left running. The server also stops its commands and exits with an error after an unexpected error or an unhandled promise rejection.
-
-### Changed
-
-- Node.js 22.13 or later is required.
-- Updated `cross-spawn` to 8.0.0.
+- Path restriction now also checks values attached to short options (`-o/path`), `NAME=/path` arguments and `file://` URLs.
 
 ## [1.0.0-beta] - 2026-12-14
 
