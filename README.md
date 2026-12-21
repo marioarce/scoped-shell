@@ -3,6 +3,7 @@
 [![CI](https://github.com/marioarce/scoped-shell/actions/workflows/ci.yml/badge.svg)](https://github.com/marioarce/scoped-shell/actions/workflows/ci.yml)
 [![npm](https://img.shields.io/npm/v/scoped-shell-mcp.svg)](https://www.npmjs.com/package/scoped-shell-mcp)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![M8ven Score](https://m8ven.ai/badge/mcp/marioarce-scoped-shell-d2jqjs?v=aae17d1b2b15c81c39715018191f5f66)](https://m8ven.ai/mcp/marioarce-scoped-shell-d2jqjs?s=readme)
 
 **A terminal for MCP clients that only works inside the folders you choose.**
 
@@ -15,7 +16,7 @@
   dotnet test *
 ```
 
-> **Status:** `1.0.0-beta`. Works on macOS, Windows and Linux.
+> **Status:** `1.0.0`. Works on macOS, Windows and Linux.
 
 ## Why
 
@@ -25,6 +26,7 @@ Chat-based MCP clients are great for planning work, but often can't run `dotnet 
 - **No shell.** Commands are run directly, so `dotnet build; rm -rf ~` or `ls | sh` can't slip through a pattern.
 - **Locked to the folder.** The working directory, and every path argument, must stay inside the folder. Symbolic links are resolved, so a link can't be used to escape.
 - **Ask before anything new.** A command that isn't allowed can be approved by you: once, for the session, or permanently.
+- **No inherited credentials.** Commands get a filtered environment, so tokens and the SSH agent in your environment are not handed to them unless you name them in `passEnv`.
 - **Deny rules win.** Built-in and custom deny rules (`sudo *`, `rm -rf *`) can't be overridden by any permission.
 - **Audit log.** Every command, decision and permission is recorded as JSON lines.
 

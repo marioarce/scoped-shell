@@ -6,7 +6,8 @@ scoped-shell exists to limit what an MCP client can run on your computer, so sec
 
 | Version    | Supported |
 | ---------- | --------- |
-| 1.0.0-beta | Yes       |
+| 1.0.x      | Yes       |
+| 1.0.0-beta | No        |
 
 ## Reporting a vulnerability
 
@@ -38,6 +39,8 @@ Know what scoped-shell protects against, and what it does not.
 - run commands without a shell, so pipes, chaining, redirection and substitution are not available;
 - keep the working directory inside the folder, and refuse path arguments that resolve outside it (following symbolic links);
 - require an interactive terminal to approve queued requests, so a command started by the server cannot approve itself;
+- pass commands a filtered environment, so credentials such as access tokens and the SSH agent are not inherited unless you opt in with `passEnv`;
+- stop running commands, with their child processes, when the server shuts down;
 - keep its own state directory out of reach of the commands it runs;
 - record every decision in an audit log.
 

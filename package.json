@@ -1,6 +1,6 @@
 {
   "name": "scoped-shell-mcp",
-  "version": "1.0.0-beta",
+  "version": "1.0.0",
   "description": "An MCP server that runs terminal commands only inside the folders you allow, with per-folder command allow lists and a permission flow for everything else.",
   "keywords": [
     "mcp",
