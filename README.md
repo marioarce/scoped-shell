@@ -132,6 +132,8 @@ Run `npx -y scoped-shell-mcp` as a stdio server. To use a different configuratio
 | `powershell`              | Windows only: `powershell` (Windows PowerShell 5.1) or `pwsh` (PowerShell 7) for cmdlets.            | `powershell`                |
 | `auditLog`                | Audit log path, or `false` to turn it off.                                                           | `~/.scoped-shell/audit.log` |
 
+> **Tip:** Credentials are not inherited. Commands that need your SSH agent (for example `git push` over SSH) need `"passEnv": ["SSH_AUTH_SOCK"]` for that folder, which lets the commands you allow use your agent. Pass other variables the same way, one name at a time.
+
 The configuration is reloaded automatically when the file changes. A full [JSON schema](schema/config.schema.json) is available for editor completion.
 
 ### Command patterns
