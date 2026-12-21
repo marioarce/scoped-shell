@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The audit log records the name and version of the MCP client, and rotates at 5 MiB, keeping three older files.
 
+### Fixed
+
+- Running commands are stopped, with their child processes, when the server receives SIGINT, SIGTERM or SIGHUP or when the client closes stdin, instead of being left running.
+
 ### Changed
 
 - Node.js 22.13 or later is required.
