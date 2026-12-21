@@ -30,6 +30,11 @@ export function createServer(shell: ScopedShell): McpServer {
     { instructions: INSTRUCTIONS, capabilities: { tools: {} } },
   );
 
+  server.server.oninitialized = () => {
+    const client = server.server.getClientVersion();
+    if (client) shell.setClient(`${client.name}/${client.version}`);
+  };
+
   const canPrompt = (): boolean => Boolean(server.server.getClientCapabilities()?.elicitation);
   const prompter: Prompter = async (prompt) => (canPrompt() ? askUser(server, prompt) : null);
 

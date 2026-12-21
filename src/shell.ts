@@ -64,6 +64,7 @@ export class ScopedShell {
   private readonly configPath?: string;
   private readonly fixedConfig: boolean;
   private audit: AuditLog;
+  private client?: string;
   private readonly sessionGrants = new Map<string, Set<string>>();
   private readonly onceGrants = new Map<string, string[]>();
 
@@ -78,7 +79,12 @@ export class ScopedShell {
       this.config = loadConfig(this.configPath);
       this.configMtime = this.currentMtime();
     }
-    this.audit = new AuditLog(this.config.auditLog);
+    this.audit = new AuditLog(this.config.auditLog, { client: () => this.client });
+  }
+
+  /** Records which MCP client is connected, so audit entries can name it. */
+  setClient(name: string): void {
+    this.client = name;
   }
 
   /** Returns the current configuration, reloading it when the file changed. */
@@ -88,7 +94,7 @@ export class ScopedShell {
       if (mtime !== this.configMtime) {
         try {
           this.config = loadConfig(this.config.sourcePath);
-          this.audit = new AuditLog(this.config.auditLog);
+          this.audit = new AuditLog(this.config.auditLog, { client: () => this.client });
           this.configMtime = mtime;
         } catch (error) {
           process.stderr.write(
