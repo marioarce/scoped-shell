@@ -239,12 +239,12 @@ Environment: SCOPED_SHELL_CONFIG, SCOPED_SHELL_HOME
 
 Everything lives in `~/.scoped-shell/` (or `SCOPED_SHELL_HOME`):
 
-| File          | Contents                                                                              |
-| ------------- | ------------------------------------------------------------------------------------- |
-| `config.json` | Your configuration.                                                                   |
-| `grants.json` | Permissions you granted permanently.                                                  |
-| `requests/`   | Queued permission requests.                                                           |
-| `audit.log`   | One JSON object per line for every command and decision. Command output isn't logged. |
+| File          | Contents                                                                                                                                                                                                            |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `config.json` | Your configuration.                                                                                                                                                                                                 |
+| `grants.json` | Permissions you granted permanently.                                                                                                                                                                                |
+| `requests/`   | Queued permission requests.                                                                                                                                                                                         |
+| `audit.log`   | One JSON object per line for every command and decision, with the MCP client name and version. Command output isn't logged. The file rotates at 5 MiB and keeps three older files (`audit.log.1` to `audit.log.3`). |
 
 Commands run through the server can't read or change this folder.
 
