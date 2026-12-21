@@ -12,7 +12,7 @@ By participating you agree to follow the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## Development setup
 
-Requirements: Node.js 22 or newer and npm.
+Requirements: Node.js 22.13 or newer and npm.
 
 ```bash
 git clone https://github.com/marioarce/scoped-shell.git
@@ -25,15 +25,15 @@ npm test
 
 Useful scripts:
 
-| Script              | Description                             |
-| ------------------- | --------------------------------------- |
-| `npm run build`     | Compile TypeScript to `dist/`.          |
-| `npm run dev`       | Compile in watch mode.                  |
-| `npm test`          | Run the test suite.                     |
-| `npm run typecheck` | Type-check sources and tests.           |
-| `npm run lint`      | Lint with ESLint.                       |
-| `npm run format`    | Format with Prettier.                   |
-| `npm run schema`    | Regenerate `schema/config.schema.json`. |
+| Script              | Description                                                                 |
+| ------------------- | --------------------------------------------------------------------------- |
+| `npm run build`     | Compile TypeScript to `dist/`.                                              |
+| `npm run dev`       | Compile in watch mode.                                                      |
+| `npm test`          | Run the test suite (build first: the end-to-end test starts `dist/cli.js`). |
+| `npm run typecheck` | Type-check sources and tests.                                               |
+| `npm run lint`      | Lint with ESLint.                                                           |
+| `npm run format`    | Format with Prettier.                                                       |
+| `npm run schema`    | Regenerate `schema/config.schema.json`.                                     |
 
 To try your build with an MCP client, point the client at `node /absolute/path/to/scoped-shell/dist/cli.js` instead of `npx scoped-shell-mcp`. The [MCP Inspector](https://github.com/modelcontextprotocol/inspector) is handy for calling tools by hand:
 

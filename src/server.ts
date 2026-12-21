@@ -23,12 +23,25 @@ How to use it:
 - If a command is not allowed, call request_permission with a short reason. The user approves or denies it. If the request is queued, tell the user the approval command it returns and call get_permission_request later.
 - Never try to work around a denied command.`;
 
+/** Annotations shared by the tools that only read state and never change anything. */
+const READ_ONLY = {
+  readOnlyHint: true,
+  destructiveHint: false,
+  idempotentHint: true,
+  openWorldHint: false,
+} as const;
+
 /** Creates the MCP server and registers its tools. */
 export function createServer(shell: ScopedShell): McpServer {
   const server = new McpServer(
     { name: 'scoped-shell', version: VERSION },
     { instructions: INSTRUCTIONS, capabilities: { tools: {} } },
   );
+
+  server.server.oninitialized = () => {
+    const client = server.server.getClientVersion();
+    if (client) shell.setClient(`${client.name}/${client.version}`);
+  };
 
   const canPrompt = (): boolean => Boolean(server.server.getClientCapabilities()?.elicitation);
   const prompter: Prompter = async (prompt) => (canPrompt() ? askUser(server, prompt) : null);
@@ -38,7 +51,8 @@ export function createServer(shell: ScopedShell): McpServer {
     {
       title: 'List folders',
       description: 'Lists the folders where commands can run, with their descriptions.',
-      annotations: { readOnlyHint: true, openWorldHint: false },
+      inputSchema: {},
+      annotations: READ_ONLY,
     },
     () =>
       guard(() => {
@@ -59,7 +73,7 @@ export function createServer(shell: ScopedShell): McpServer {
         'Shows the command patterns allowed and denied in a folder, including permissions granted by the user. ' +
         'A trailing * matches any remaining arguments.',
       inputSchema: { folder: z.string().describe('Folder name from list_folders') },
-      annotations: { readOnlyHint: true, openWorldHint: false },
+      annotations: READ_ONLY,
     },
     ({ folder }) =>
       guard(() => {
@@ -99,7 +113,7 @@ export function createServer(shell: ScopedShell): McpServer {
       description:
         'Reports whether a command would be allowed, denied, or need permission, without running it.',
       inputSchema: commandInput(),
-      annotations: { readOnlyHint: true, openWorldHint: false },
+      annotations: READ_ONLY,
     },
     ({ folder, command, cwd }) =>
       guard(() => {
@@ -135,7 +149,13 @@ export function createServer(shell: ScopedShell): McpServer {
           .optional()
           .describe('Stop the command after this many seconds (cannot exceed the folder limit)'),
       },
-      annotations: { readOnlyHint: false, destructiveHint: true, openWorldHint: true },
+      outputSchema: runOutputShape,
+      annotations: {
+        readOnlyHint: false,
+        destructiveHint: true,
+        idempotentHint: false,
+        openWorldHint: true,
+      },
     },
     ({ folder, command, cwd, timeout_seconds }, extra) =>
       guardAsync(async () => {
@@ -183,7 +203,12 @@ export function createServer(shell: ScopedShell): McpServer {
             'Optional broader pattern to allow, which must match the command (for example "npm install *")',
           ),
       },
-      annotations: { readOnlyHint: false, openWorldHint: false },
+      annotations: {
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: false,
+        openWorldHint: false,
+      },
     },
     ({ folder, command, cwd, reason, pattern }) =>
       guardAsync(async () => {
@@ -219,7 +244,7 @@ export function createServer(shell: ScopedShell): McpServer {
       title: 'Get permission request',
       description: 'Returns the status of a queued permission request.',
       inputSchema: { id: z.string().describe('The request id returned by request_permission') },
-      annotations: { readOnlyHint: true, openWorldHint: false },
+      annotations: READ_ONLY,
     },
     ({ id }) =>
       guard(() => {
@@ -305,6 +330,21 @@ function commandInput() {
   };
 }
 
+/** Machine-readable result of run_command, returned as structuredContent next to the text. */
+const runOutputShape = {
+  command: z.string().describe('The command that ran'),
+  folder: z.string().describe('Folder the command ran in'),
+  cwd: z.string().describe('Working directory the command ran in'),
+  exitCode: z.number().int().nullable().describe('Exit code, or null when stopped by a signal or a timeout'),
+  signal: z.string().nullable().describe('Signal that stopped the command, if any'),
+  timedOut: z.boolean().describe('True when the command was stopped after the time limit'),
+  cancelled: z.boolean().describe('True when the request was cancelled and the command was stopped'),
+  durationMs: z.number().int().describe('How long the command ran'),
+  stdout: z.string().describe('Standard output (the middle is omitted when truncated)'),
+  stderr: z.string().describe('Standard error (the middle is omitted when truncated)'),
+  truncated: z.boolean().describe('True when output was shortened to the folder limit'),
+};
+
 function formatRun(prepared: PreparedCommand, result: RunResult): CallToolResult {
   if (result.spawnError) {
     return error(`Could not start "${prepared.command}": ${result.spawnError}`);
@@ -325,7 +365,23 @@ function formatRun(prepared: PreparedCommand, result: RunResult): CallToolResult
   parts.push(`--- stdout ---\n${result.stdout || '(empty)'}`);
   if (result.stderr) parts.push(`--- stderr ---\n${result.stderr}`);
   const failed = result.timedOut || result.cancelled || result.exitCode !== 0;
-  return { content: [{ type: 'text', text: parts.join('\n') }], isError: failed };
+  return {
+    content: [{ type: 'text', text: parts.join('\n') }],
+    structuredContent: {
+      command: prepared.command,
+      folder: prepared.folder.name,
+      cwd: prepared.cwd,
+      exitCode: result.exitCode,
+      signal: result.signal,
+      timedOut: result.timedOut,
+      cancelled: result.cancelled,
+      durationMs: result.durationMs,
+      stdout: result.stdout,
+      stderr: result.stderr,
+      truncated: result.truncated,
+    },
+    isError: failed,
+  };
 }
 
 function describeSource(source: string): string {

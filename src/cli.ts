@@ -6,6 +6,7 @@ import { createInterface } from 'node:readline/promises';
 import { parseArgs } from 'node:util';
 import { AuditLog } from './audit.js';
 import { ConfigError, defaultConfigPath, loadConfig, sampleConfig, stateDir } from './config.js';
+import { terminateAll } from './runner.js';
 import { createServer } from './server.js';
 import { ScopedShell, UserError } from './shell.js';
 import { Store, type GrantScope, type PermissionRequest } from './store.js';
@@ -96,7 +97,27 @@ async function serve(configPath: string): Promise<number> {
   process.stderr.write(
     `scoped-shell ${VERSION} ready with ${shell.getConfig().folders.length} folder(s) from ${configPath}\n`,
   );
-  // The process keeps running until the client closes stdin.
+  // Stop running commands and exit when the client goes away or the process is asked to stop.
+  let stopping = false;
+  const shutdown = (reason: string, code: number): void => {
+    if (stopping) return;
+    stopping = true;
+    process.stderr.write(`scoped-shell: shutting down (${reason})\n`);
+    void terminateAll().finally(() => process.exit(code));
+  };
+  for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP'] as const) {
+    process.on(signal, () => shutdown(signal, 0));
+  }
+  process.stdin.on('end', () => shutdown('client closed stdin', 0));
+  process.stdin.on('close', () => shutdown('client closed stdin', 0));
+  process.on('uncaughtException', (error) => {
+    process.stderr.write(`scoped-shell: unexpected error: ${error.stack ?? error.message}\n`);
+    shutdown('unexpected error', 1);
+  });
+  process.on('unhandledRejection', (reason) => {
+    process.stderr.write(`scoped-shell: unhandled rejection: ${String(reason)}\n`);
+    shutdown('unhandled rejection', 1);
+  });
   return 0;
 }
 

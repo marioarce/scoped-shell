@@ -6,7 +6,8 @@ scoped-shell exists to limit what an MCP client can run on your computer, so sec
 
 | Version    | Supported |
 | ---------- | --------- |
-| 1.0.0-beta | Yes       |
+| 1.0.x      | Yes       |
+| 1.0.0-beta | No        |
 
 ## Reporting a vulnerability
 
@@ -38,6 +39,8 @@ Know what scoped-shell protects against, and what it does not.
 - run commands without a shell, so pipes, chaining, redirection and substitution are not available;
 - keep the working directory inside the folder, and refuse path arguments that resolve outside it (following symbolic links);
 - require an interactive terminal to approve queued requests, so a command started by the server cannot approve itself;
+- pass commands a filtered environment, so credentials such as access tokens and the SSH agent are not inherited unless you opt in with `passEnv`;
+- stop running commands, with their child processes, when the server shuts down;
 - keep its own state directory out of reach of the commands it runs;
 - record every decision in an audit log.
 
@@ -45,7 +48,7 @@ Know what scoped-shell protects against, and what it does not.
 
 - sandbox the programs it runs. An allowed program runs with your user account's permissions. A build tool, package manager, test runner or script can read and write anywhere your user can. `npm install` runs package scripts, `dotnet build` runs MSBuild targets, `git` runs hooks, and `python *` allows any Python code.
 - stop a PowerShell cmdlet you allowed from doing what it is designed to do. Cmdlet arguments are passed as literal strings and provider paths are refused, but a broad pattern such as `Set-Content *` or `Remove-Item *` still writes or deletes inside the folder.
-- inspect paths that a program reads from its own configuration files or from arguments in unusual forms (for example `-o/path` attached to a short option).
+- inspect paths that a program reads from its own configuration files, or that are hidden in arguments the program interprets itself (for example a path inside a larger string such as `--define=key=/etc/x`). Values attached to short options (`-o/path`), `NAME=/path` arguments and `file://` URLs are checked.
 - limit network access.
 - protect against a compromised MCP client. Elicitation prompts are shown by the client, so you are trusting it to show you the real request.
 

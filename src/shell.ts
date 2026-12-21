@@ -5,10 +5,10 @@ import { loadConfig, stateDir, type FolderPolicy, type LoadedConfig } from './co
 import { compilePattern, matchPattern } from './matcher.js';
 import { isInside, resolveReal } from './paths.js';
 import { evaluate, type Decision } from './policy.js';
+import { buildEnv } from './env.js';
 import { runCommand, type RunResult } from './runner.js';
 import { Store, type GrantScope, type PermissionRequest } from './store.js';
 import { formatCommand, tokenize, TokenizeError } from './tokenize.js';
-import { mergeEnv } from './windows.js';
 
 export class UserError extends Error {
   constructor(message: string) {
@@ -64,6 +64,7 @@ export class ScopedShell {
   private readonly configPath?: string;
   private readonly fixedConfig: boolean;
   private audit: AuditLog;
+  private client?: string;
   private readonly sessionGrants = new Map<string, Set<string>>();
   private readonly onceGrants = new Map<string, string[]>();
 
@@ -78,7 +79,12 @@ export class ScopedShell {
       this.config = loadConfig(this.configPath);
       this.configMtime = this.currentMtime();
     }
-    this.audit = new AuditLog(this.config.auditLog);
+    this.audit = new AuditLog(this.config.auditLog, { client: () => this.client });
+  }
+
+  /** Records which MCP client is connected, so audit entries can name it. */
+  setClient(name: string): void {
+    this.client = name;
   }
 
   /** Returns the current configuration, reloading it when the file changed. */
@@ -88,7 +94,7 @@ export class ScopedShell {
       if (mtime !== this.configMtime) {
         try {
           this.config = loadConfig(this.config.sourcePath);
-          this.audit = new AuditLog(this.config.auditLog);
+          this.audit = new AuditLog(this.config.auditLog, { client: () => this.client });
           this.configMtime = mtime;
         } catch (error) {
           process.stderr.write(
@@ -162,7 +168,7 @@ export class ScopedShell {
     const result = await runCommand({
       argv,
       cwd,
-      env: mergeEnv(process.env, folder.env),
+      env: buildEnv(process.env, { inherit: folder.inheritEnv, pass: folder.passEnv, extra: folder.env }),
       powershell: folder.powershell,
       timeoutMs,
       maxOutputBytes: folder.maxOutputBytes,

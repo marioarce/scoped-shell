@@ -3,6 +3,7 @@
 [![CI](https://github.com/marioarce/scoped-shell/actions/workflows/ci.yml/badge.svg)](https://github.com/marioarce/scoped-shell/actions/workflows/ci.yml)
 [![npm](https://img.shields.io/npm/v/scoped-shell-mcp.svg)](https://www.npmjs.com/package/scoped-shell-mcp)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![M8ven Score](https://m8ven.ai/badge/mcp/marioarce-scoped-shell-d2jqjs?v=aae17d1b2b15c81c39715018191f5f66)](https://m8ven.ai/mcp/marioarce-scoped-shell-d2jqjs?s=readme)
 
 **A terminal for MCP clients that only works inside the folders you choose.**
 
@@ -15,7 +16,7 @@
   dotnet test *
 ```
 
-> **Status:** `1.0.0-beta`. Works on macOS, Windows and Linux.
+> **Status:** `1.0.0`. Works on macOS, Windows and Linux.
 
 ## Why
 
@@ -25,12 +26,13 @@ Chat-based MCP clients are great for planning work, but often can't run `dotnet 
 - **No shell.** Commands are run directly, so `dotnet build; rm -rf ~` or `ls | sh` can't slip through a pattern.
 - **Locked to the folder.** The working directory, and every path argument, must stay inside the folder. Symbolic links are resolved, so a link can't be used to escape.
 - **Ask before anything new.** A command that isn't allowed can be approved by you: once, for the session, or permanently.
+- **No inherited credentials.** Commands get a filtered environment, so tokens and the SSH agent in your environment are not handed to them unless you name them in `passEnv`.
 - **Deny rules win.** Built-in and custom deny rules (`sudo *`, `rm -rf *`) can't be overridden by any permission.
 - **Audit log.** Every command, decision and permission is recorded as JSON lines.
 
 ## Quick start
 
-Requires [Node.js](https://nodejs.org) 22 or newer.
+Requires [Node.js](https://nodejs.org) 22.13 or newer.
 
 ```bash
 # 1. Create a starter configuration at ~/.scoped-shell/config.json
@@ -114,21 +116,25 @@ Run `npx -y scoped-shell-mcp` as a stdio server. To use a different configuratio
 }
 ```
 
-| Key                       | Description                                                                               | Default                     |
-| ------------------------- | ----------------------------------------------------------------------------------------- | --------------------------- |
-| `folders[].name`          | Short name the client uses to pick the folder.                                            | required                    |
-| `folders[].path`          | Folder path. `~` is your home folder; relative paths start at the config file.            | required                    |
-| `folders[].description`   | Shown to the client.                                                                      | none                        |
-| `folders[].allow`         | Command patterns allowed in the folder.                                                   | `[]`                        |
-| `folders[].deny`          | Command patterns always refused in the folder.                                            | `[]`                        |
-| `deny`                    | Command patterns refused in every folder (added to the built-in list).                    | `[]`                        |
-| `timeoutSeconds`          | Stop a command after this long. Per folder or in `defaults`.                              | `120`                       |
-| `maxOutputBytes`          | Output returned per stream; the middle of longer output is omitted.                       | `1048576`                   |
-| `restrictPathArguments`   | Refuse arguments that point outside the folder.                                           | `true`                      |
-| `allowPermissionRequests` | Allow asking you for commands that aren't listed. If `false`, they're just refused.       | `true`                      |
-| `env`                     | Extra environment variables for commands. Per folder or in `defaults`.                    | `{}`                        |
-| `powershell`              | Windows only: `powershell` (Windows PowerShell 5.1) or `pwsh` (PowerShell 7) for cmdlets. | `powershell`                |
-| `auditLog`                | Audit log path, or `false` to turn it off.                                                | `~/.scoped-shell/audit.log` |
+| Key                       | Description                                                                                          | Default                     |
+| ------------------------- | ---------------------------------------------------------------------------------------------------- | --------------------------- |
+| `folders[].name`          | Short name the client uses to pick the folder.                                                       | required                    |
+| `folders[].path`          | Folder path. `~` is your home folder; relative paths start at the config file.                       | required                    |
+| `folders[].description`   | Shown to the client.                                                                                 | none                        |
+| `folders[].allow`         | Command patterns allowed in the folder.                                                              | `[]`                        |
+| `folders[].deny`          | Command patterns always refused in the folder.                                                       | `[]`                        |
+| `deny`                    | Command patterns refused in every folder (added to the built-in list).                               | `[]`                        |
+| `timeoutSeconds`          | Stop a command after this long. Per folder or in `defaults`.                                         | `120`                       |
+| `maxOutputBytes`          | Output returned per stream; the middle of longer output is omitted.                                  | `1048576`                   |
+| `restrictPathArguments`   | Refuse arguments that point outside the folder.                                                      | `true`                      |
+| `allowPermissionRequests` | Allow asking you for commands that aren't listed. If `false`, they're just refused.                  | `true`                      |
+| `env`                     | Extra environment variables for commands. Per folder or in `defaults`.                               | `{}`                        |
+| `inheritEnv`              | `safe` passes only common non-secret variables (such as `PATH` and `HOME`); `all` passes everything. | `safe`                      |
+| `passEnv`                 | Names of extra variables to pass from the server's environment when `inheritEnv` is `safe`.          | `[]`                        |
+| `powershell`              | Windows only: `powershell` (Windows PowerShell 5.1) or `pwsh` (PowerShell 7) for cmdlets.            | `powershell`                |
+| `auditLog`                | Audit log path, or `false` to turn it off.                                                           | `~/.scoped-shell/audit.log` |
+
+> **Tip:** Credentials are not inherited. Commands that need your SSH agent (for example `git push` over SSH) need `"passEnv": ["SSH_AUTH_SOCK"]` for that folder, which lets the commands you allow use your agent. Pass other variables the same way, one name at a time.
 
 The configuration is reloaded automatically when the file changes. A full [JSON schema](schema/config.schema.json) is available for editor completion.
 
@@ -185,14 +191,14 @@ On Windows, patterns and commands work the same way, with a few differences:
 
 ## Tools
 
-| Tool                     | What it does                                                                                   |
-| ------------------------ | ---------------------------------------------------------------------------------------------- |
-| `list_folders`           | Lists the configured folders.                                                                  |
-| `list_allowed_commands`  | Shows allow and deny rules, and permissions you've granted, for a folder.                      |
-| `check_command`          | Reports whether a command would be allowed, denied or need permission.                         |
-| `run_command`            | Runs one command in a folder (optionally in a subfolder) and returns its output and exit code. |
-| `request_permission`     | Asks you to allow a command, optionally with a broader pattern such as `npm install *`.        |
-| `get_permission_request` | Checks the status of a queued permission request.                                              |
+| Tool                     | What it does                                                                                                                      |
+| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
+| `list_folders`           | Lists the configured folders.                                                                                                     |
+| `list_allowed_commands`  | Shows allow and deny rules, and permissions you've granted, for a folder.                                                         |
+| `check_command`          | Reports whether a command would be allowed, denied or need permission.                                                            |
+| `run_command`            | Runs one command in a folder (optionally in a subfolder) and returns its output and exit code, as text and as structured content. |
+| `request_permission`     | Asks you to allow a command, optionally with a broader pattern such as `npm install *`.                                           |
+| `get_permission_request` | Checks the status of a queued permission request.                                                                                 |
 
 ## Permissions
 
@@ -239,12 +245,12 @@ Environment: SCOPED_SHELL_CONFIG, SCOPED_SHELL_HOME
 
 Everything lives in `~/.scoped-shell/` (or `SCOPED_SHELL_HOME`):
 
-| File          | Contents                                                                              |
-| ------------- | ------------------------------------------------------------------------------------- |
-| `config.json` | Your configuration.                                                                   |
-| `grants.json` | Permissions you granted permanently.                                                  |
-| `requests/`   | Queued permission requests.                                                           |
-| `audit.log`   | One JSON object per line for every command and decision. Command output isn't logged. |
+| File          | Contents                                                                                                                                                                                                            |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `config.json` | Your configuration.                                                                                                                                                                                                 |
+| `grants.json` | Permissions you granted permanently.                                                                                                                                                                                |
+| `requests/`   | Queued permission requests.                                                                                                                                                                                         |
+| `audit.log`   | One JSON object per line for every command and decision, with the MCP client name and version. Command output isn't logged. The file rotates at 5 MiB and keeps three older files (`audit.log.1` to `audit.log.3`). |
 
 Commands run through the server can't read or change this folder.
 
