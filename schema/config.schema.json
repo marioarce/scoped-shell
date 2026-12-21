@@ -45,6 +45,19 @@
             "type": "string"
           }
         },
+        "inheritEnv": {
+          "description": "Environment passed to commands: \"safe\" (default) passes common non-secret variables only, \"all\" passes everything",
+          "type": "string",
+          "enum": ["safe", "all"]
+        },
+        "passEnv": {
+          "description": "Names of extra variables to pass to commands from the server environment",
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
         "powershell": {
           "description": "Windows only: run PowerShell cmdlets with Windows PowerShell or PowerShell 7 (default powershell)",
           "type": "string",
@@ -109,6 +122,19 @@
             },
             "additionalProperties": {
               "type": "string"
+            }
+          },
+          "inheritEnv": {
+            "description": "Environment passed to commands: \"safe\" (default) passes common non-secret variables only, \"all\" passes everything",
+            "type": "string",
+            "enum": ["safe", "all"]
+          },
+          "passEnv": {
+            "description": "Names of extra variables to pass to commands from the server environment",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
             }
           },
           "powershell": {

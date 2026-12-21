@@ -3,6 +3,7 @@ import { homedir } from 'node:os';
 import path from 'node:path';
 import { z } from 'zod';
 import { compilePattern, type CompiledPattern } from './matcher.js';
+import type { InheritEnv } from './env.js';
 import type { PowerShellHost } from './windows.js';
 
 export const CONFIG_VERSION = 1;
@@ -47,6 +48,16 @@ const settingsSchema = z
       .optional()
       .describe('Let the client ask the user to allow commands that are not listed (default true)'),
     env: z.record(z.string(), z.string()).optional().describe('Extra environment variables for commands'),
+    inheritEnv: z
+      .enum(['safe', 'all'])
+      .optional()
+      .describe(
+        'Environment passed to commands: "safe" (default) passes common non-secret variables only, "all" passes everything',
+      ),
+    passEnv: z
+      .array(z.string().min(1))
+      .optional()
+      .describe('Names of extra variables to pass to commands from the server environment'),
     powershell: z
       .enum(['powershell', 'pwsh'])
       .optional()
@@ -109,6 +120,8 @@ export interface FolderPolicy {
   restrictPathArguments: boolean;
   allowPermissionRequests: boolean;
   env: Record<string, string>;
+  inheritEnv: InheritEnv;
+  passEnv: string[];
   powershell: PowerShellHost;
 }
 
@@ -125,6 +138,7 @@ export const DEFAULTS = {
   maxOutputBytes: 1024 * 1024,
   restrictPathArguments: true,
   allowPermissionRequests: true,
+  inheritEnv: 'safe',
   powershell: 'powershell',
 } as const;
 
@@ -220,6 +234,8 @@ export function parseConfig(json: unknown, sourcePath: string): LoadedConfig {
       restrictPathArguments: pick('restrictPathArguments'),
       allowPermissionRequests: pick('allowPermissionRequests'),
       env: { ...(raw.defaults.env ?? {}), ...(folder.env ?? {}) },
+      inheritEnv: pick('inheritEnv'),
+      passEnv: [...new Set([...(raw.defaults.passEnv ?? []), ...(folder.passEnv ?? [])])],
       powershell: folder.powershell ?? raw.defaults.powershell ?? DEFAULTS.powershell,
     };
   });

@@ -75,4 +75,16 @@ describe('configuration errors', () => {
       ),
     ).toThrow(/"env" must go inside "defaults" or a folder/);
   });
+
+  it('defaults to a filtered environment and merges passEnv', () => {
+    const config = makeConfig({
+      defaults: { passEnv: ['A'] },
+      folders: [
+        { name: 'a', path: tempDir() },
+        { name: 'b', path: tempDir(), inheritEnv: 'all', passEnv: ['B', 'A'] },
+      ],
+    });
+    expect(config.folders[0]).toMatchObject({ inheritEnv: 'safe', passEnv: ['A'] });
+    expect(config.folders[1]).toMatchObject({ inheritEnv: 'all', passEnv: ['A', 'B'] });
+  });
 });
