@@ -28,6 +28,8 @@ jobs:
       - run: npm run format:check
       - run: npm run lint
       - run: npm run typecheck
+      # Fails on known vulnerabilities in the dependencies that ship to users.
+      - run: npm audit --omit=dev --audit-level=high
 
   test:
     name: Test (${{ matrix.os }}, Node ${{ matrix.node }})
