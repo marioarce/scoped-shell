@@ -37,14 +37,14 @@ git commit -m "feat(matcher): support argument ranges"
 git push -u origin feature/my-change
 ```
 
-Then open a pull request into `develop`. CI must pass before it is merged.
+Then open a pull request into `develop`. CI must pass before it is merged. It covers Linux and Windows; macOS runs only on pull requests into `main`, because hosted macOS runners are often slow to start. To test a branch on macOS earlier, run the CI (macOS) workflow manually from the Actions tab.
 
 ## Releasing
 
 1. Make sure `develop` is green and tested locally.
 2. On `develop`, update the version in `package.json` and move the `Unreleased` entries in `CHANGELOG.md` under the new version.
 3. Open a pull request from `develop` into `main` titled `chore(release): vX.Y.Z`.
-4. Merge it with a merge commit.
+4. Wait for CI, which also runs on macOS here. If the macOS job is cancelled because no runner was available, re-run that job. Then merge with a merge commit.
 5. Tag the merge commit on `main` and push the tag. The release workflow publishes to npm with [trusted publishing](https://docs.npmjs.com/trusted-publishers) (no token is stored in the repository) and creates the GitHub release:
 
    ```bash
