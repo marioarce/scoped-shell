@@ -258,6 +258,10 @@ Commands run through the server can't read or change this folder.
 
 `scoped-shell` reduces what an MCP client can do; it isn't a sandbox. An allowed program runs with your user's permissions and can do anything that program can do: `npm install` runs package scripts, `dotnet build` runs MSBuild targets, and `git` can run hooks. Allow only commands you trust in that folder. See [SECURITY.md](SECURITY.md) for details and for reporting vulnerabilities.
 
+## Privacy
+
+`scoped-shell` runs entirely on your machine. It sends no data anywhere and has no telemetry; its files stay in `~/.scoped-shell/`. See [PRIVACY.md](PRIVACY.md).
+
 ## Roadmap
 
 - Argument-level rules (regular expressions, allowed flags).
