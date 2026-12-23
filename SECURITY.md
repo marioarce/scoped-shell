@@ -50,6 +50,7 @@ Know what scoped-shell protects against, and what it does not.
 - stop a PowerShell cmdlet you allowed from doing what it is designed to do. Cmdlet arguments are passed as literal strings and provider paths are refused, but a broad pattern such as `Set-Content *` or `Remove-Item *` still writes or deletes inside the folder.
 - inspect paths that a program reads from its own configuration files, or that are hidden in arguments the program interprets itself (for example a path inside a larger string such as `--define=key=/etc/x`). Values attached to short options (`-o/path`), `NAME=/path` arguments and `file://` URLs are checked.
 - limit network access.
+- rate-limit requests. The server runs locally for one MCP client over stdio, so the client controls how often it calls. Commands are limited by a per-command timeout and an output size cap.
 - protect against a compromised MCP client. Elicitation prompts are shown by the client, so you are trusting it to show you the real request.
 
 Recommendations:
