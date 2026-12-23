@@ -4,6 +4,7 @@
 [![npm](https://img.shields.io/npm/v/scoped-shell-mcp.svg)](https://www.npmjs.com/package/scoped-shell-mcp)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![M8ven Score](https://m8ven.ai/badge/mcp/marioarce-scoped-shell-d2jqjs?v=aae17d1b2b15c81c39715018191f5f66)](https://m8ven.ai/mcp/marioarce-scoped-shell-d2jqjs?s=readme)
+[![scoped-shell MCP server – quality and maintenance score on Glama](https://glama.ai/mcp/servers/marioarce/scoped-shell/badges/score.svg)](https://glama.ai/mcp/servers/marioarce/scoped-shell)
 
 **A terminal for MCP clients that only works inside the folders you choose.**
 
