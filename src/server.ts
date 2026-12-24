@@ -50,7 +50,10 @@ export function createServer(shell: ScopedShell): McpServer {
     'list_folders',
     {
       title: 'List folders',
-      description: 'Lists the folders where commands can run, with their descriptions.',
+      description:
+        "Lists the folders where commands can run, with each folder's path, description and number of allowed patterns. " +
+        'Call this first: the folder names it returns are the values the other tools take as "folder". ' +
+        'Takes no arguments and changes nothing.',
       inputSchema: {},
       annotations: READ_ONLY,
     },
@@ -70,9 +73,11 @@ export function createServer(shell: ScopedShell): McpServer {
     {
       title: 'List allowed commands',
       description:
-        'Shows the command patterns allowed and denied in a folder, including permissions granted by the user. ' +
-        'A trailing * matches any remaining arguments.',
-      inputSchema: { folder: z.string().describe('Folder name from list_folders') },
+        "Shows the full rule set of one folder: the command patterns allowed by configuration and by the user's permissions " +
+        '(permanent, this session, once), the patterns denied in the folder and everywhere, the timeout and output limit, ' +
+        'and whether paths outside the folder and permission requests are allowed. A trailing * matches any remaining arguments. ' +
+        'Use it to see what you can run in a folder; to test one specific command, use check_command instead. Changes nothing.',
+      inputSchema: { folder: z.string().describe('Folder name, exactly as returned by list_folders') },
       annotations: READ_ONLY,
     },
     ({ folder }) =>
@@ -111,7 +116,10 @@ export function createServer(shell: ScopedShell): McpServer {
     {
       title: 'Check a command',
       description:
-        'Reports whether a command would be allowed, denied, or need permission, without running it.',
+        'Dry run for one specific command: reports whether it would be allowed (and by which pattern), denied (and why), ' +
+        "or would need the user's permission, without running it or asking the user anything. " +
+        'Use it before run_command when unsure; for the full list of rules in a folder, use list_allowed_commands. ' +
+        'Refuses commands with shell operators or unknown folders with an error. Changes nothing.',
       inputSchema: commandInput(),
       annotations: READ_ONLY,
     },
@@ -137,9 +145,12 @@ export function createServer(shell: ScopedShell): McpServer {
     {
       title: 'Run a command',
       description:
-        'Runs one command in a configured folder and returns its exit code and output. ' +
-        'The command runs directly, without a shell: no pipes, redirection, chaining or variable expansion. ' +
-        'If the command is not allowed, the user may be asked for permission.',
+        'Runs one command in a configured folder and returns its exit code, stdout and stderr, as text and as structured content. ' +
+        'The command runs directly, without a shell: no pipes, redirection, chaining or variable expansion, so run one command at a time. ' +
+        "It runs with the user's permissions and can change files, so call check_command first when unsure. " +
+        'The result is marked as an error when the command exits non-zero, times out, is cancelled or cannot start, and long output is shortened ' +
+        'in the middle. If the command is not allowed and the client supports prompts, the user is asked for permission and the command runs ' +
+        'once approved; otherwise the call fails and tells you to call request_permission. Denied commands are never run. Every call is recorded in the audit log.',
       inputSchema: {
         ...commandInput(),
         timeout_seconds: z
@@ -190,9 +201,13 @@ export function createServer(shell: ScopedShell): McpServer {
     {
       title: 'Request permission',
       description:
-        'Asks the user to allow a command that is not on the allow list. ' +
+        'Asks the user to allow a command that is not on the allow list, with a short reason. ' +
+        'Use it after check_command or run_command says the command needs permission; it does not run the command. ' +
         'Optionally propose a broader pattern (for example "npm install *") that the user can allow for the session or permanently. ' +
-        'Deny rules and paths outside the folder cannot be unlocked this way.',
+        'If the client can prompt, the user answers right away and the result says what was approved or denied. ' +
+        'Otherwise the request is queued: the result gives a request id and the command the user must run in their own terminal, ' +
+        'and you check the decision later with get_permission_request. Deny rules and paths outside the folder cannot be unlocked this way. ' +
+        'After approval, call run_command. Never retry a denied command.',
       inputSchema: {
         ...commandInput(),
         reason: z.string().min(1).max(500).describe('Why the command is needed, shown to the user'),
@@ -242,8 +257,13 @@ export function createServer(shell: ScopedShell): McpServer {
     'get_permission_request',
     {
       title: 'Get permission request',
-      description: 'Returns the status of a queued permission request.',
-      inputSchema: { id: z.string().describe('The request id returned by request_permission') },
+      description:
+        'Returns the status of a queued permission request (pending, approved with its scope, or denied). ' +
+        'Only needed when request_permission queued the request instead of answering; if it is still pending, ' +
+        'wait for the user rather than polling. Fails when the id was not created in this session. Approval does not run the command: call run_command. Changes nothing.',
+      inputSchema: {
+        id: z.string().describe('The request id returned by request_permission, for example "1a2b3c4d"'),
+      },
       annotations: READ_ONLY,
     },
     ({ id }) =>
@@ -321,12 +341,19 @@ async function askUser(server: McpServer, prompt: PermissionPrompt): Promise<Pro
 
 function commandInput() {
   return {
-    folder: z.string().describe('Folder name from list_folders'),
-    command: z.string().min(1).describe('One command line, for example "dotnet build -c Release"'),
+    folder: z.string().describe('Folder name, exactly as returned by list_folders'),
+    command: z
+      .string()
+      .min(1)
+      .describe(
+        'One command line, for example "dotnet build -c Release". No pipes, redirection, && or ;. Quote arguments that contain spaces',
+      ),
     cwd: z
       .string()
       .optional()
-      .describe('Optional subdirectory of the folder to run in, relative to the folder'),
+      .describe(
+        'Optional subdirectory of the folder to run in, relative to the folder (default: the folder itself). Cannot point outside the folder',
+      ),
   };
 }
 
