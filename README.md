@@ -17,7 +17,7 @@
   dotnet test *
 ```
 
-> **Status:** `1.0.0`. Works on macOS, Windows and Linux.
+> **Status:** `1.0.0`. Works on macOS, Windows and Linux. See the [release notes](https://github.com/marioarce/scoped-shell/releases/latest).
 
 ## Why
 
