@@ -237,6 +237,29 @@ describe('tool definitions', () => {
     }
   });
 
+  it('describes every tool and every parameter', async () => {
+    const { client } = await connect();
+    const { tools } = await client.listTools();
+    for (const tool of tools) {
+      expect(tool.description?.length ?? 0, `${tool.name} description`).toBeGreaterThanOrEqual(60);
+      const properties = (tool.inputSchema.properties ?? {}) as Record<string, { description?: string }>;
+      for (const [name, schema] of Object.entries(properties)) {
+        expect(schema.description, `${tool.name}.${name}`).toBeTruthy();
+      }
+    }
+  });
+
+  it('points to the neighbouring tool where two tools overlap', async () => {
+    const { client } = await connect();
+    const { tools } = await client.listTools();
+    const description = (name: string) => tools.find((t) => t.name === name)?.description ?? '';
+    expect(description('list_allowed_commands')).toContain('check_command');
+    expect(description('check_command')).toContain('list_allowed_commands');
+    expect(description('run_command')).toContain('request_permission');
+    expect(description('request_permission')).toContain('get_permission_request');
+    expect(description('get_permission_request')).toContain('request_permission');
+  });
+
   it('declares an object input schema on every tool', async () => {
     const { client } = await connect();
     const { tools } = await client.listTools();
