@@ -1,4 +1,9 @@
-# scoped-shell
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/scoped-shell-logo-horizontal-dark.svg">
+    <img src="assets/scoped-shell-logo-horizontal.svg" alt="scoped-shell" width="420">
+  </picture>
+</h1>
 
 [![CI](https://github.com/marioarce/scoped-shell/actions/workflows/ci.yml/badge.svg)](https://github.com/marioarce/scoped-shell/actions/workflows/ci.yml)
 [![npm](https://img.shields.io/npm/v/scoped-shell-mcp.svg)](https://www.npmjs.com/package/scoped-shell-mcp)
