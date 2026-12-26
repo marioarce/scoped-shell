@@ -1,6 +1,4 @@
 {
   "$schema": "https://glama.ai",
-  "maintainers": [
-    "marioarce"
-  ]
+  "maintainers": ["marioarce"]
 }
